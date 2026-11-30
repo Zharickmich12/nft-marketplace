@@ -9,8 +9,11 @@ skip-lint = false
 [programs.localnet]
 nft_marketplace = "9YhqwzbhzNwYHF3TRK99HJgYJFiDPEJ6R3wufuSNUFVZ"
 
+[programs.devnet]
+nft_marketplace = "9YhqwzbhzNwYHF3TRK99HJgYJFiDPEJ6R3wufuSNUFVZ"
+
 [provider]
-cluster = "localnet"
+cluster = "devnet"
 wallet = "~/.config/solana/id.json"
 
 [scripts]

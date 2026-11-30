@@ -19,3 +19,15 @@ pub struct SellerProfile {
     pub total_listings: u64,
     pub bump: u8,
 }
+
+#[account]
+#[derive(InitSpace)]
+pub struct Listing {
+    pub seller_profile: Pubkey,
+    pub owner: Pubkey,
+    pub nft_mint: Pubkey,
+    pub listing_id: u64,
+    pub price: u64,
+    pub created_at: i64,
+    pub bump: u8,
+}
