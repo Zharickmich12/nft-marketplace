@@ -1,4 +1,3 @@
-
 use {
     anchor_lang::{
         prelude::Pubkey,
@@ -12,67 +11,74 @@ use {
     solana_transaction::versioned::VersionedTransaction,
 };
 
-#[test]
-fn test_initialize() {
+fn setup() -> (LiteSVM, Pubkey, Keypair, Pubkey) {
     let program_id = nft_marketplace::id();
-    let payer = Keypair::new();
-    let counter = Pubkey::find_program_address(
-        &[nft_marketplace::constants::COUNTER_SEED],
-        &program_id,
-    )
-    .0;
+    let authority = Keypair::new();
+    let marketplace =
+        Pubkey::find_program_address(&[nft_marketplace::constants::MARKETPLACE_SEED], &program_id).0;
+
     let mut svm = LiteSVM::new();
     let bytes = include_bytes!(concat!(
         env!("CARGO_TARGET_TMPDIR"),
         "/../deploy/nft_marketplace.so"
     ));
     svm.add_program(program_id, bytes).unwrap();
-    svm.airdrop(&payer.pubkey(), 1_000_000_000).unwrap();
+    svm.airdrop(&authority.pubkey(), 1_000_000_000).unwrap();
 
+    (svm, program_id, authority, marketplace)
+}
+
+fn send_initialize(
+    svm: &mut LiteSVM,
+    program_id: Pubkey,
+    authority: &Keypair,
+    marketplace: Pubkey,
+    max_active_listings: u64,
+) -> Result<(), String> {
     let instruction = Instruction::new_with_bytes(
         program_id,
-        &nft_marketplace::instruction::Initialize {}.data(),
-        nft_marketplace::accounts::Initialize {
-            payer: payer.pubkey(),
-            counter,
+        &nft_marketplace::instruction::InitializeMarketplace { max_active_listings }.data(),
+        nft_marketplace::accounts::InitializeMarketplace {
+            authority: authority.pubkey(),
+            marketplace,
             system_program: system_program::ID,
         }
         .to_account_metas(None),
     );
 
     let blockhash = svm.latest_blockhash();
-    let msg = Message::new_with_blockhash(&[instruction], Some(&payer.pubkey()), &blockhash);
-    let tx = VersionedTransaction::try_new(VersionedMessage::Legacy(msg), &[&payer]).unwrap();
+    let msg = Message::new_with_blockhash(&[instruction], Some(&authority.pubkey()), &blockhash);
+    let tx = VersionedTransaction::try_new(VersionedMessage::Legacy(msg), &[authority]).unwrap();
 
-    let res = svm.send_transaction(tx);
+    svm.send_transaction(tx)
+        .map(|_| ())
+        .map_err(|e| format!("{:?}", e.err))
+}
+
+#[test]
+fn initialize_marketplace_ok() {
+    let (mut svm, program_id, authority, marketplace) = setup();
+
+    let res = send_initialize(&mut svm, program_id, &authority, marketplace, 3);
     assert!(res.is_ok());
 
-    let counter_account = svm.get_account(&counter).unwrap();
-    let mut data: &[u8] = &counter_account.data;
-    let counter_state = nft_marketplace::state::Counter::try_deserialize(&mut data).unwrap();
-    assert_eq!(counter_state.count, 0);
-    assert_eq!(counter_state.authority, payer.pubkey());
+    let account = svm.get_account(&marketplace).unwrap();
+    let mut data: &[u8] = &account.data;
+    let state = nft_marketplace::state::Marketplace::try_deserialize(&mut data).unwrap();
+    assert_eq!(state.authority, authority.pubkey());
+    assert_eq!(state.next_seller_id, 1);
+    assert_eq!(state.next_listing_id, 1);
+    assert_eq!(state.max_active_listings, 3);
+}
 
-    let instruction = Instruction::new_with_bytes(
-        program_id,
-        &nft_marketplace::instruction::Increment {}.data(),
-        nft_marketplace::accounts::Increment {
-            counter,
-            authority: payer.pubkey(),
-        }
-        .to_account_metas(None),
-    );
+#[test]
+fn initialize_marketplace_rejects_zero_max() {
+    let (mut svm, program_id, authority, marketplace) = setup();
 
-    let blockhash = svm.latest_blockhash();
-    let msg = Message::new_with_blockhash(&[instruction], Some(&payer.pubkey()), &blockhash);
-    let tx = VersionedTransaction::try_new(VersionedMessage::Legacy(msg), &[&payer]).unwrap();
+    let res = send_initialize(&mut svm, program_id, &authority, marketplace, 0);
 
-    let res = svm.send_transaction(tx);
-    assert!(res.is_ok());
+    let err = res.unwrap_err();
+    assert!(err.contains("Custom(6006)"), "error inesperado: {err}");
 
-    let counter_account = svm.get_account(&counter).unwrap();
-    let mut data: &[u8] = &counter_account.data;
-    let counter_state = nft_marketplace::state::Counter::try_deserialize(&mut data).unwrap();
-    assert_eq!(counter_state.count, 1);
-    assert_eq!(counter_state.authority, payer.pubkey());
+    assert!(svm.get_account(&marketplace).is_none());
 }

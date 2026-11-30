@@ -15,11 +15,13 @@ declare_id!("9YhqwzbhzNwYHF3TRK99HJgYJFiDPEJ6R3wufuSNUFVZ");
 pub mod nft_marketplace {
     use super::*;
 
-    pub fn initialize(ctx: Context<Initialize>) -> Result<()> {
-        crate::instructions::initialize::handle_initialize(ctx)
-    }
-
-    pub fn increment(ctx: Context<Increment>) -> Result<()> {
-        crate::instructions::increment::handle_increment(ctx)
+    pub fn initialize_marketplace(
+        ctx: Context<InitializeMarketplace>,
+        max_active_listings: u64,
+    ) -> Result<()> {
+        crate::instructions::initialize_marketplace::handle_initialize_marketplace(
+            ctx,
+            max_active_listings,
+        )
     }
 }
