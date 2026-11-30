@@ -12,8 +12,8 @@ tiene listados activos. Cada vendedor tiene un máximo de listados activos.
 
 ## Despliegue
 - Red: Devnet
-- Program ID: `9YhqwzbhzNwYHF3TRK99HJgYJFiDPEJ6R3wufuSNUFVZ` [PENDIENTE: desplegar]
-- Explorer: [PENDIENTE]
+- Program ID: `9YhqwzbhzNwYHF3TRK99HJgYJFiDPEJ6R3wufuSNUFVZ`
+- Explorer: [Ver programa en Solana Explorer (Devnet)](https://explorer.solana.com/address/9YhqwzbhzNwYHF3TRK99HJgYJFiDPEJ6R3wufuSNUFVZ?cluster=devnet)
 
 ## Estructura
 - `contracts/`: programa Anchor y tests
