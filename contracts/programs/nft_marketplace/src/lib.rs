@@ -9,7 +9,7 @@ pub use constants::*;
 pub use instructions::*;
 pub use state::*;
 
-declare_id!("6YhnAz9Jh9CTK8krLYESHRCFbrV5VdEBYh8DqyLrGtEo");
+declare_id!("9YhqwzbhzNwYHF3TRK99HJgYJFiDPEJ6R3wufuSNUFVZ");
 
 #[program]
 pub mod nft_marketplace {

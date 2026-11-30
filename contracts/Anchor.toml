@@ -7,7 +7,7 @@ resolution = true
 skip-lint = false
 
 [programs.localnet]
-nft_marketplace = "6YhnAz9Jh9CTK8krLYESHRCFbrV5VdEBYh8DqyLrGtEo"
+nft_marketplace = "9YhqwzbhzNwYHF3TRK99HJgYJFiDPEJ6R3wufuSNUFVZ"
 
 [provider]
 cluster = "localnet"
