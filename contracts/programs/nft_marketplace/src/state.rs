@@ -9,3 +9,13 @@ pub struct Marketplace {
     pub max_active_listings: u64,
     pub bump: u8,
 }
+
+#[account]
+#[derive(InitSpace)]
+pub struct SellerProfile {
+    pub owner: Pubkey,
+    pub seller_id: u64,
+    pub active_listings: u64,
+    pub total_listings: u64,
+    pub bump: u8,
+}

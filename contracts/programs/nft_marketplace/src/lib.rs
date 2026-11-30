@@ -24,4 +24,8 @@ pub mod nft_marketplace {
             max_active_listings,
         )
     }
+
+    pub fn create_seller_profile(ctx: Context<CreateSellerProfile>) -> Result<()> {
+        crate::instructions::create_seller_profile::handle_create_seller_profile(ctx)
+    }
 }

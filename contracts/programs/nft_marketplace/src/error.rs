@@ -16,4 +16,6 @@ pub enum MarketplaceError {
     InvalidNft,
     #[msg("max_active_listings must be greater than zero")]
     InvalidMaxListings,
+    #[msg("Arithmetic overflow")]
+    Overflow,
 }
